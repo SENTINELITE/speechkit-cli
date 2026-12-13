@@ -10,10 +10,10 @@ struct ProviderMappingTests {
     @Test("Grok words map into words and sentence segments")
     func grokMapping() throws {
         let response = try Fixture.decode(GrokFileTranscriptionResponse.self, from: "grok-response")
-        let document = GrokRunner.map(response, file: file, modelID: .stt)
+        let document = GrokRunner.map(response, file: file, modelID: .voiceTranscribe2)
 
         #expect(document.provider == "grok")
-        #expect(document.model == "grok-stt")
+        #expect(document.model == "grok-voice-transcribe-2.0")
         #expect(document.language == "en")
         #expect(document.duration == 3.25)
         #expect(document.sourceFile == "/tmp/talk.wav")
@@ -32,7 +32,7 @@ struct ProviderMappingTests {
     func grokWithoutWords() throws {
         let json = Data(#"{"text":"Hello there.","duration":2.0}"#.utf8)
         let response = try JSONDecoder().decode(GrokFileTranscriptionResponse.self, from: json)
-        let document = GrokRunner.map(response, file: file, modelID: .stt)
+        let document = GrokRunner.map(response, file: file, modelID: .voiceTranscribe2)
 
         #expect(document.words.isEmpty)
         #expect(document.segments == [TranscriptDocument.Segment(start: 0, end: 2, text: "Hello there.")])
@@ -87,10 +87,10 @@ struct ProviderMappingTests {
     @Test("Gemini words carry speakers and the first detected language")
     func geminiMapping() throws {
         let response = try Fixture.decode(GeminiFileTranscriptionResponse.self, from: "gemini-response")
-        let document = GeminiRunner.map(response, file: file, modelID: .transcribe35)
+        let document = GeminiRunner.map(response, file: file, modelID: .transcribe1)
 
         #expect(document.provider == "gemini")
-        #expect(document.model == "gemini-3.5-transcribe")
+        #expect(document.model == "gemini-transcribe-1")
         #expect(document.language == "en-US")
         #expect(document.text == "Hello there. How are you?")
         #expect(document.duration == 2.2)
@@ -107,7 +107,7 @@ struct ProviderMappingTests {
     @Test("Gemini words without an end time keep their start")
     func geminiPartialWords() throws {
         let response = try Fixture.decode(GeminiFileTranscriptionResponse.self, from: "gemini-partial-words")
-        let document = GeminiRunner.map(response, file: file, modelID: .transcribe35)
+        let document = GeminiRunner.map(response, file: file, modelID: .transcribe1)
 
         #expect(document.language == nil)
         #expect(document.words.count == 2)
@@ -124,7 +124,7 @@ struct ProviderMappingTests {
     @Test("Gemini without words falls back to one untimed segment and warns")
     func geminiWithoutWords() {
         let response = GeminiFileTranscriptionResponse(id: "1", status: "completed", text: "Hello there.")
-        let document = GeminiRunner.map(response, file: file, modelID: .transcribe35)
+        let document = GeminiRunner.map(response, file: file, modelID: .transcribe1)
 
         #expect(document.words.isEmpty)
         #expect(document.duration == nil)
@@ -217,10 +217,10 @@ struct ProviderMappingTests {
     @Test("Aqua returns one untimed segment and no words")
     func aquaMapping() throws {
         let response = try Fixture.decode(AquaFileTranscriptionResponse.self, from: "aqua-response")
-        let document = AquaRunner.map(response, file: file, modelID: .avalonV15)
+        let document = AquaRunner.map(response, file: file, modelID: .avalon2)
 
         #expect(document.provider == "aqua")
-        #expect(document.model == "avalon-v1.5")
+        #expect(document.model == "avalon-2")
         #expect(document.language == nil)
         #expect(document.duration == nil)
         #expect(document.words.isEmpty)
@@ -233,10 +233,10 @@ struct ProviderMappingTests {
 
     @Test("Cohere returns one untimed segment and no words")
     func cohereMapping() {
-        let document = CohereRunner.map("Hello there. How are you?", file: file, modelID: .transcribe032026)
+        let document = CohereRunner.map("Hello there. How are you?", file: file, modelID: .transcribe2Nano)
 
         #expect(document.provider == "cohere")
-        #expect(document.model == "cohere-transcribe-03-2026")
+        #expect(document.model == "cohere-transcribe-2.0-nano")
         #expect(document.language == nil)
         #expect(document.words.isEmpty)
         #expect(document.segments.count == 1)
@@ -304,7 +304,7 @@ struct ProviderMappingTests {
         ])
 
         let response = try Fixture.decode(GrokFileTranscriptionResponse.self, from: "grok-response")
-        let document = GrokRunner.map(response, file: file, modelID: .stt, warnings: warnings)
+        let document = GrokRunner.map(response, file: file, modelID: .voiceTranscribe2, warnings: warnings)
         #expect(document.warnings == warnings)
     }
 
@@ -315,8 +315,8 @@ struct ProviderMappingTests {
         let tight = CueBuilder(maxCueDuration: 7, maxCueChars: 6)
 
         let gemini = try Fixture.decode(GeminiFileTranscriptionResponse.self, from: "gemini-response")
-        let wide = GeminiRunner.map(gemini, file: file, modelID: .transcribe35)
-        let narrow = GeminiRunner.map(gemini, file: file, modelID: .transcribe35, cueBuilder: tight)
+        let wide = GeminiRunner.map(gemini, file: file, modelID: .transcribe1)
+        let narrow = GeminiRunner.map(gemini, file: file, modelID: .transcribe1, cueBuilder: tight)
         #expect(narrow.segments.count > wide.segments.count)
         #expect(narrow.segments.count == narrow.words.count)
 
@@ -325,5 +325,31 @@ struct ProviderMappingTests {
         let narrowScribe = ElevenLabsRunner.map(scribe, file: file, modelID: .scribeV2, cueBuilder: tight)
         #expect(narrowScribe.segments.count > wideScribe.segments.count)
         #expect(narrowScribe.segments.count == narrowScribe.words.count)
+    }
+
+    @Test("Gemini keeps --keyword with --diarize or --words on Transcribe 1 and drops it on 3.5")
+    func geminiVocabularyByModel() throws {
+        var warnings: [String] = []
+        let current = GeminiRunner.customVocabulary(["SpeechKit"], modelID: .transcribe1, annotated: true, warnings: &warnings)
+        #expect(current == ["SpeechKit"])
+        #expect(warnings.isEmpty)
+
+        let legacy = try #require(GeminiFileTranscriptionModelID(rawValue: "gemini-3.5-transcribe"))
+        let plain = GeminiRunner.customVocabulary(["SpeechKit"], modelID: legacy, annotated: false, warnings: &warnings)
+        #expect(plain == ["SpeechKit"])
+        #expect(warnings.isEmpty)
+        let annotated = GeminiRunner.customVocabulary(["SpeechKit"], modelID: legacy, annotated: true, warnings: &warnings)
+        #expect(annotated.isEmpty)
+        #expect(warnings == ["gemini-3.5-transcribe rejects --keyword with --diarize or --words; the keywords were dropped."])
+    }
+
+    @Test("Deprecated model IDs still resolve from --model")
+    func deprecatedModelsResolve() throws {
+        #expect(try RunnerSupport.resolveModel("grok-stt", default: GrokModelID.voiceTranscribe2, provider: .grok).rawValue == "grok-stt")
+        #expect(try RunnerSupport.resolveModel("avalon-v1.5", default: AquaModelID.avalon2, provider: .aqua).rawValue == "avalon-v1.5")
+        #expect(
+            try RunnerSupport.resolveModel("gemini-3.5-transcribe", default: GeminiFileTranscriptionModelID.transcribe1, provider: .gemini).rawValue
+                == "gemini-3.5-transcribe"
+        )
     }
 }

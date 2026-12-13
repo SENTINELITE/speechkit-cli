@@ -21,7 +21,7 @@ enum SubtitleSample {
     static var document: TranscriptDocument {
         TranscriptDocument(
             provider: "grok",
-            model: "grok-stt",
+            model: "grok-voice-transcribe-2.0",
             sourceFile: "/tmp/talk.wav",
             text: "How is the weather? It is sunny today.",
             language: "en",

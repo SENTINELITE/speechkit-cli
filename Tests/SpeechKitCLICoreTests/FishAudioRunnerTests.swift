@@ -42,7 +42,7 @@ struct FishAudioRunnerTests {
     @Test("Capabilities: words, segments, diarization, and an ISO 639-1 hint")
     func capabilities() {
         let capabilities = ProviderCapabilities.capabilities(for: .fishAudio)
-        #expect(capabilities.defaultFileModel == "transcribe-1-pro")
+        #expect(capabilities.defaultFileModel == "transcribe-2-pro")
         #expect(capabilities.supportsWordTimestamps)
         #expect(capabilities.supportsSegments)
         #expect(capabilities.supportsDiarization)
@@ -70,15 +70,15 @@ struct FishAudioRunnerTests {
 
     @Test("Request options always ask for timestamps and map --diarize")
     func requestOptions() {
-        let plain = FishAudioRunner.options(modelID: .transcribe1Pro, language: nil, wantsDiarization: false, timeout: nil)
-        #expect(plain.modelID == .transcribe1Pro)
+        let plain = FishAudioRunner.options(modelID: .transcribe2Pro, language: nil, wantsDiarization: false, timeout: nil)
+        #expect(plain.modelID == .transcribe2Pro)
         #expect(plain.timestamps)
         #expect(plain.diarize == .auto)
         #expect(plain.speakerCount == nil)
         #expect(plain.tagAudioEvents)
         #expect(plain.timeoutInterval == 15 * 60)
 
-        let diarized = FishAudioRunner.options(modelID: .transcribe1Pro, language: "en", wantsDiarization: true, timeout: 30)
+        let diarized = FishAudioRunner.options(modelID: .transcribe2Pro, language: "en", wantsDiarization: true, timeout: 30)
         #expect(diarized.diarize == .on)
         #expect(diarized.language == "en")
         #expect(diarized.timeoutInterval == 30)
@@ -113,7 +113,7 @@ struct FishAudioRunnerTests {
             Issue.record("expected a thrown error")
         } catch let error as CLIError {
             #expect(error.exitCode == 1)
-            #expect(error.localizedDescription.contains("transcribe-1-pro"))
+            #expect(error.localizedDescription.contains("transcribe-2-pro"))
         }
     }
 
@@ -131,10 +131,10 @@ struct FishAudioRunnerTests {
     @Test("Words, speaker turns, text, language, and duration map through")
     func mapping() throws {
         let response = try Fixture.decode(FishAudioFileTranscriptionResponse.self, from: "fish-audio-response")
-        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe1Pro)
+        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe2Pro)
 
         #expect(document.provider == "fish-audio")
-        #expect(document.model == "transcribe-1-pro")
+        #expect(document.model == "transcribe-2-pro")
         #expect(document.sourceFile == "/tmp/talk.wav")
         #expect(document.text == "Hello there. How are you?")
         #expect(document.language == "en")
@@ -153,7 +153,7 @@ struct FishAudioRunnerTests {
     func languageNameFallback() throws {
         let json = Data(#"{"text":"Hola.","language":"Spanish"}"#.utf8)
         let response = try JSONDecoder().decode(FishAudioFileTranscriptionResponse.self, from: json)
-        #expect(FishAudioRunner.map(response, file: file, modelID: .transcribe1Pro).language == "Spanish")
+        #expect(FishAudioRunner.map(response, file: file, modelID: .transcribe2Pro).language == "Spanish")
     }
 
     @Test("Speaker labels lose their speaker: prefix")
@@ -178,7 +178,7 @@ struct FishAudioRunnerTests {
                 FishAudioSpeakerTurn(speaker: "speaker:0", text: "untimed"),
             ]
         )
-        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe1Pro)
+        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe2Pro)
         #expect(document.segments.map(\.text) == ["A.", "B."])
         #expect(document.warnings == ["Fish Audio returned no word timings; segments are its speaker turns."])
     }
@@ -193,7 +193,7 @@ struct FishAudioRunnerTests {
                 FishAudioTranscriptionSegment(text: "there", start: 0.4, end: 0.9),
             ]
         )
-        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe1Pro)
+        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe2Pro)
         #expect(document.words.count == 2)
         #expect(document.words.allSatisfy { $0.speaker == nil })
         #expect(document.segments.count == 1)
@@ -206,7 +206,7 @@ struct FishAudioRunnerTests {
     func untimed() throws {
         let json = Data(#"{"text":"<|speaker:0|>Hello there. [laughs]","duration":2.0}"#.utf8)
         let response = try JSONDecoder().decode(FishAudioFileTranscriptionResponse.self, from: json)
-        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe1Pro, warnings: ["earlier"])
+        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe2Pro, warnings: ["earlier"])
 
         #expect(document.text == "Hello there. [laughs]")
         #expect(document.words.isEmpty)
@@ -255,7 +255,7 @@ struct FishAudioRunnerTests {
                 )
             ]
         )
-        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe1Pro)
+        let document = FishAudioRunner.map(response, file: file, modelID: .transcribe2Pro)
         #expect(document.segments.count == 1)
 
         let command = try Transcribe.parse(["a.wav", "-p", "fish-audio", "-f", "srt"])
@@ -359,7 +359,7 @@ struct FishAudioRunnerTests {
 
         let report = ProviderReport(provider: .fishAudio, environment: environment, store: store)
         #expect(report.credentialSource == .environment)
-        #expect(report.defaultFileModel == "transcribe-1-pro")
+        #expect(report.defaultFileModel == "transcribe-2-pro")
 
         let rows = CredentialCheck(environment: environment, store: store).rows(for: [.fishAudio])
         #expect(rows.first?.source == .environment)

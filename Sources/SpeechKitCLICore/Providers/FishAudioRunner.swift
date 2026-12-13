@@ -90,7 +90,7 @@ public struct FishAudioRunner: ProviderRunner {
     }
 
     private func resolvedModelID() throws -> FishAudioFileTranscriptionModelID {
-        try RunnerSupport.resolveModel(context.model, default: .transcribe1Pro, provider: Self.provider)
+        try RunnerSupport.resolveModel(context.model, default: .transcribe2Pro, provider: Self.provider)
     }
 
     @MainActor

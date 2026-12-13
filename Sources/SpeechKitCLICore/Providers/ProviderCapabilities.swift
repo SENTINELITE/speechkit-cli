@@ -83,7 +83,7 @@ public struct ProviderCapabilities: Sendable, Equatable {
             )
         case .aqua:
             return ProviderCapabilities(
-                defaultFileModel: AquaModelID.avalonV15.rawValue,
+                defaultFileModel: AquaModelID.avalon2.rawValue,
                 supportsWordTimestamps: false,
                 supportsSegments: false,
                 supportsDiarization: false,
@@ -93,7 +93,7 @@ public struct ProviderCapabilities: Sendable, Equatable {
             )
         case .cohere:
             return ProviderCapabilities(
-                defaultFileModel: CohereModelID.transcribe032026.rawValue,
+                defaultFileModel: CohereModelID.transcribe2Nano.rawValue,
                 supportsWordTimestamps: false,
                 supportsSegments: false,
                 supportsDiarization: false,
@@ -103,7 +103,7 @@ public struct ProviderCapabilities: Sendable, Equatable {
             )
         case .grok:
             return ProviderCapabilities(
-                defaultFileModel: GrokModelID.stt.rawValue,
+                defaultFileModel: GrokModelID.voiceTranscribe2.rawValue,
                 supportsWordTimestamps: true,
                 supportsSegments: true,
                 supportsDiarization: true,
@@ -136,9 +136,10 @@ public struct ProviderCapabilities: Sendable, Equatable {
         case .gemini:
             // Gemini caps inline requests at 100 MB but sends anything larger
             // through the Files API, so there is no single upload byte limit.
-            // Its client limits duration instead: one hour per file.
+            // Its client limits duration instead: 8 hours per file on Transcribe 1
+            // (15 minutes with diarization), 1 hour on the deprecated 3.5 model.
             return ProviderCapabilities(
-                defaultFileModel: GeminiFileTranscriptionModelID.transcribe35.rawValue,
+                defaultFileModel: GeminiFileTranscriptionModelID.transcribe1.rawValue,
                 supportsWordTimestamps: true,
                 supportsSegments: true,
                 supportsDiarization: true,
@@ -155,7 +156,7 @@ public struct ProviderCapabilities: Sendable, Equatable {
             // away before upload. Fish limits upload size with a 413 but does
             // not publish the number.
             return ProviderCapabilities(
-                defaultFileModel: FishAudioFileTranscriptionModelID.transcribe1Pro.rawValue,
+                defaultFileModel: FishAudioFileTranscriptionModelID.transcribe2Pro.rawValue,
                 supportsWordTimestamps: true,
                 supportsSegments: true,
                 supportsDiarization: true,

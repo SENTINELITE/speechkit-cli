@@ -32,8 +32,8 @@ Download the archive ending in `-macos-arm64.tar.gz` and its checksum from
 In the download directory, verify, unpack, and install the executable:
 
 ```sh
-shasum -a 256 -c speechkit-1.0.2-macos-arm64.tar.gz.sha256
-tar -xzf speechkit-1.0.2-macos-arm64.tar.gz
+shasum -a 256 -c speechkit-1.1.0-macos-arm64.tar.gz.sha256
+tar -xzf speechkit-1.1.0-macos-arm64.tar.gz
 mkdir -p ~/.local/bin
 install -m 0755 speechkit ~/.local/bin/speechkit
 ~/.local/bin/speechkit --version
@@ -52,7 +52,7 @@ Scripts/install.sh
 
 The default install path is `~/.local/bin/speechkit`. Set
 `SPEECHKIT_INSTALL_DIR` to choose another path. Source builds resolve
-SpeechKit 3.x and SpeechKit-Voz 1.x from GitHub. For development across
+SpeechKit 4.x and SpeechKit-Voz 1.x (1.2.0 or later) from GitHub. For development across
 sibling checkouts, set `SPEECHKIT_VOZ_USE_LOCAL_SPEECHKIT=1` for SwiftPM
 commands and build scripts.
 
@@ -109,7 +109,7 @@ explicitly non-synchronizable. Save updates an existing entry without deleting
 it first, and every save and delete status is checked. Re-save older entries
 with `keys set` to apply the unlocked-only policy.
 
-Provider failures print SpeechKit 3.0's safe failure categories and HTTP status
+Provider failures print SpeechKit's safe failure categories and HTTP status
 codes, not raw response bodies, transport descriptions, or credentials. The same
 messages go to benchmark reports, live key checks, and usage history. Unknown
 failures use a generic connection failure rather than echoing their details.
@@ -324,7 +324,7 @@ shuts `whisper-1` down on February 26, 2027, and the run prints a note saying so
 ### Custom endpoints
 
 Custom endpoints cannot contain user info, fragments, or credential query
-parameters. SpeechKit 3.0 refuses redirects, including same-origin redirects;
+parameters. SpeechKit refuses redirects, including same-origin redirects;
 pass the final destination URL instead. File transcription uses HTTP endpoints,
 not WebSocket endpoints.
 
@@ -590,7 +590,7 @@ default model and where each credential was found.
 | `grok` | yes | yes | yes | fixed provider list | 500 MB | aac, flac, m4a, mkv, mp3, mp4, ogg, opus, wav |
 | `openai` | yes | yes | yes | ISO 639-1 | 25 MB | m4a, mp3, mp4, mpeg, mpga, wav, webm |
 | `meta` | no | yes | yes | language names | 32 MB | wav |
-| `gemini` | yes | yes | yes | BCP-47 | no byte limit (one hour per file) | aac, aif, aiff, flac, m4a, mp3, mpeg, mpga, ogg, opus, wav, webm |
+| `gemini` | yes | yes | yes | BCP-47 | no byte limit (8 hours per file, 15 minutes with `--diarize`; 1 hour on `gemini-3.5-transcribe`) | aac, aif, aiff, flac, m4a, mp3, mpeg, mpga, ogg, opus, wav, webm |
 | `fish-audio` | yes | yes | yes | ISO 639-1 | no published byte limit (60 minutes per file) | aac, flac, m4a, mkv, mov, mp3, mp4, oga, ogg, opus, wav, webm |
 | `apple` | yes | yes | no | `Locale` identifier | none | any |
 | `voz` | yes | yes | no | none (on-device model) | none; nothing is uploaded | any |
@@ -662,7 +662,7 @@ than one input file, the note is prefixed with the file it came from.
 | `grok` | `--prompt`, `--keyword` |
 | `openai` | `--prompt` under `gpt-4o-transcribe-diarize`, which takes none |
 | `meta` | `--prompt` |
-| `gemini` | `--prompt`; `--keyword` is dropped when combined with `--diarize` or `--words`, which Gemini rejects |
+| `gemini` | `--prompt`; on `gemini-3.5-transcribe`, `--keyword` is dropped when combined with `--diarize` or `--words`, which that model rejects |
 | `fish-audio` | `--prompt`, `--keyword`; every `--language` after the first |
 | `apple` | `--model`, `--endpoint`, `--timeout`, `--prompt` |
 | `voz` | `--model`, `--endpoint`, `--language`, `--timeout`, `--prompt`, `--keyword` |

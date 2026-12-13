@@ -51,7 +51,7 @@ public struct GrokRunner: ProviderRunner {
     }
 
     private func resolvedModelID() throws -> GrokModelID {
-        try RunnerSupport.resolveModel(context.model, default: .stt, provider: Self.provider)
+        try RunnerSupport.resolveModel(context.model, default: .voiceTranscribe2, provider: Self.provider)
     }
 
     @MainActor

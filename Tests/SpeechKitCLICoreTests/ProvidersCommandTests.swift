@@ -15,17 +15,17 @@ struct ProvidersCommandTests {
     func goldenTable() {
         let table = ProviderReport.table(reports)
         #expect(table == """
-        PROVIDER    DEFAULT MODEL              WORDS  SEGMENTS  DIARIZE  LANGUAGE      MAX SIZE  MACOS  CREDENTIAL  EXTENSIONS
-        elevenlabs  scribe_v3                  yes    yes       yes      iso639        5 GB      15     none        any
-        aqua        avalon-v1.5                no     no        no       providerEnum  25 MB     15     none        flac,m4a,mp3,mp4,mpeg,mpga,ogg,wav,webm
-        cohere      cohere-transcribe-03-2026  no     no        no       providerEnum  25 MB     15     none        flac,mp3,mpeg,mpga,ogg,wav
-        grok        grok-stt                   yes    yes       yes      providerEnum  500 MB    15     keychain    aac,flac,m4a,mkv,mp3,mp4,ogg,opus,wav
-        openai      gpt-transcribe             yes    yes       yes      iso639        25 MB     15     env         m4a,mp3,mp4,mpeg,mpga,wav,webm
-        meta        muse-voice-transcribe-1.0  no     yes       yes      languageName  32 MB     15     none        wav
-        gemini      gemini-3.5-transcribe      yes    yes       yes      bcp47         -         15     none        aac,aif,aiff,flac,m4a,mp3,mpeg,mpga,ogg,opus,wav,webm
-        fish-audio  transcribe-1-pro           yes    yes       yes      iso639        -         15     none        aac,flac,m4a,mkv,mov,mp3,mp4,oga,ogg,opus,wav,webm
-        apple       -                          yes    yes       no       locale        -         26     not needed  any
-        voz         voz v0.5.0                 yes    yes       no       none          -         15     not needed  any
+        PROVIDER    DEFAULT MODEL               WORDS  SEGMENTS  DIARIZE  LANGUAGE      MAX SIZE  MACOS  CREDENTIAL  EXTENSIONS
+        elevenlabs  scribe_v3                   yes    yes       yes      iso639        5 GB      15     none        any
+        aqua        avalon-2                    no     no        no       providerEnum  25 MB     15     none        flac,m4a,mp3,mp4,mpeg,mpga,ogg,wav,webm
+        cohere      cohere-transcribe-2.0-nano  no     no        no       providerEnum  25 MB     15     none        flac,mp3,mpeg,mpga,ogg,wav
+        grok        grok-voice-transcribe-2.0   yes    yes       yes      providerEnum  500 MB    15     keychain    aac,flac,m4a,mkv,mp3,mp4,ogg,opus,wav
+        openai      gpt-transcribe              yes    yes       yes      iso639        25 MB     15     env         m4a,mp3,mp4,mpeg,mpga,wav,webm
+        meta        muse-voice-transcribe-1.0   no     yes       yes      languageName  32 MB     15     none        wav
+        gemini      gemini-transcribe-1         yes    yes       yes      bcp47         -         15     none        aac,aif,aiff,flac,m4a,mp3,mpeg,mpga,ogg,opus,wav,webm
+        fish-audio  transcribe-2-pro            yes    yes       yes      iso639        -         15     none        aac,flac,m4a,mkv,mov,mp3,mp4,oga,ogg,opus,wav,webm
+        apple       -                           yes    yes       no       locale        -         26     not needed  any
+        voz         voz v0.5.0                  yes    yes       no       none          -         15     not needed  any
 
         """)
     }

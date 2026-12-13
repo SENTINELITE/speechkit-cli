@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.0 - 2026-12-12
+
+- Builds against SpeechKit 4.0 and SpeechKit-Voz 1.2. Commands, flags, output
+  formats, and the `SpeechKitCLICore` API are unchanged.
+- Default models follow SpeechKit 4.0, so runs without `--model` use, and
+  bill, a different model:
+  - Aqua: `avalon-2` (was `avalon-v1.5`, which Aqua now serves as an alias).
+  - Cohere: `cohere-transcribe-2.0-nano` (was `cohere-transcribe-03-2026`).
+  - Grok: `grok-voice-transcribe-2.0` (was `grok-stt`, which xAI never
+    documented).
+  - Gemini: `gemini-transcribe-1` (was `gemini-3.5-transcribe`).
+  - Fish Audio: `transcribe-2-pro` (was `transcribe-1-pro`).
+- `--model` also accepts `cohere-transcribe-2.0` and the new defaults. The
+  previous IDs still work; the deprecated `grok-stt` now runs Grok Voice
+  Transcribe 2.0, and the transcript's `model` field records the ID you passed.
+- Gemini Transcribe 1 accepts `--keyword` with `--diarize` or `--words`, so the
+  keywords are sent. They are still dropped, with a note, on
+  `gemini-3.5-transcribe`. Gemini files can run up to 8 hours, or 15 minutes
+  with `--diarize`.
+- Adds a pull-request CI workflow that builds and tests on macOS.
+
 ## 1.0.2 - 2026-11-20
 
 - Give the executable target a distinct module name so SwiftPM can link it
@@ -49,7 +70,7 @@
 
 Fish Audio is a new provider: `-p fish-audio`, or `-p fish` for short.
 
-- It transcribes with Transcribe 1 Pro (`transcribe-1-pro`, the only model)
+- It transcribes with Transcribe 1 Pro (`transcribe-1-pro`, then the only model)
   through SpeechKit's Fish Audio client, and returns word timings, speaker
   turns, the detected language, and the duration. Every run asks for
   timestamps, because the speaker turns that become the segments are empty
