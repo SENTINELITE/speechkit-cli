@@ -46,15 +46,16 @@ struct RunnerSupportTests {
 
     @Test("The model resolver falls back to the default and validates the rest")
     func resolveModel() throws {
-        #expect(try RunnerSupport.resolveModel(nil, default: GrokModelID.stt, provider: .grok) == .stt)
+        #expect(try RunnerSupport.resolveModel(nil, default: GrokModelID.voiceTranscribe2, provider: .grok) == .voiceTranscribe2)
         #expect(
-            try RunnerSupport.resolveModel("grok-stt", default: GrokModelID.stt, provider: .grok) == .stt
+            try RunnerSupport.resolveModel("grok-voice-transcribe-2.0", default: GrokModelID.voiceTranscribe2, provider: .grok)
+                == .voiceTranscribe2
         )
         let error = #expect(throws: CLIError.self) {
-            _ = try RunnerSupport.resolveModel("bogus", default: GrokModelID.stt, provider: .grok)
+            _ = try RunnerSupport.resolveModel("bogus", default: GrokModelID.voiceTranscribe2, provider: .grok)
         }
         #expect(error?.exitCode == 1)
-        #expect(error?.localizedDescription.contains("grok-stt") == true)
+        #expect(error?.localizedDescription.contains("grok-voice-transcribe-2.0") == true)
     }
 
     @Test("A model outside the allowed list is rejected even when the enum has it")

@@ -28,13 +28,12 @@ public struct GeminiRunner: ProviderRunner {
         let languageCodes = LanguageMapping.gemini(context.languages)
         var warnings = RunnerSupport.droppedOptionWarnings(prompt: context.prompt, for: Self.provider)
 
-        // Gemini rejects a custom vocabulary combined with diarization or word
-        // timestamps, so the keywords are dropped rather than failing the run.
-        var customVocabulary = context.keywords
-        if !customVocabulary.isEmpty, context.wantsDiarization || context.wantsWords {
-            customVocabulary = []
-            warnings.append("Gemini rejects --keyword with --diarize or --words; the keywords were dropped.")
-        }
+        let customVocabulary = Self.customVocabulary(
+            context.keywords,
+            modelID: modelID,
+            annotated: context.wantsDiarization || context.wantsWords,
+            warnings: &warnings
+        )
 
         let configuration = GeminiConfiguration(
             credential: credential,
@@ -65,8 +64,24 @@ public struct GeminiRunner: ProviderRunner {
         )
     }
 
+    /// Returns the keywords to send as Gemini's custom vocabulary.
+    ///
+    /// Gemini 3.5 Transcribe rejects a custom vocabulary combined with
+    /// diarization or word timestamps, so on that model the keywords are dropped
+    /// with a note rather than failing the run. Transcribe 1 accepts them.
+    static func customVocabulary(
+        _ keywords: [String],
+        modelID: GeminiFileTranscriptionModelID,
+        annotated: Bool,
+        warnings: inout [String]
+    ) -> [String] {
+        guard !keywords.isEmpty, annotated, modelID.rawValue == "gemini-3.5-transcribe" else { return keywords }
+        warnings.append("gemini-3.5-transcribe rejects --keyword with --diarize or --words; the keywords were dropped.")
+        return []
+    }
+
     private func resolvedModelID() throws -> GeminiFileTranscriptionModelID {
-        try RunnerSupport.resolveModel(context.model, default: .transcribe35, provider: Self.provider)
+        try RunnerSupport.resolveModel(context.model, default: .transcribe1, provider: Self.provider)
     }
 
     @MainActor

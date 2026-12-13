@@ -1,5 +1,5 @@
 {
-  "originHash" : "aa447dd3e1152b0a00a3fb0edd254e42c4056b8f33eefb050357ea3c5eb4264d",
+  "originHash" : "09c43ed7d03e1fbdf6e67752a875c66d5ad84015cb24d1f988ea0ac18df4cf40",
   "pins" : [
     {
       "identity" : "desert-ant-core",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SENTINELITE/SpeechKit.git",
       "state" : {
-        "revision" : "ec2a29704ef79cd196ee0904b4d3a437f5dc1dab",
-        "version" : "3.0.1"
+        "revision" : "320a72bb5a38b2bb6836390fe8b3ff1f805accc8",
+        "version" : "4.0.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SENTINELITE/SpeechKit-Voz.git",
       "state" : {
-        "revision" : "fa32a72257234c7ef905495bebc8e797bc60dd71",
-        "version" : "1.1.0"
+        "revision" : "3a5951edc422dd4305246ca1bbe9b5624d4ae2c1",
+        "version" : "1.2.0"
       }
     },
     {

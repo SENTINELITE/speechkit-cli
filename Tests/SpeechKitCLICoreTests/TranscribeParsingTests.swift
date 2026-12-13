@@ -50,7 +50,7 @@ struct TranscribeParsingTests {
 
     @Test("Short flags parse")
     func shortFlags() throws {
-        let command = try Transcribe.parse(["a.wav", "-p", "grok", "-l", "en", "-m", "grok-stt", "-f", "json", "-o", "/tmp", "-j", "4", "-q"])
+        let command = try Transcribe.parse(["a.wav", "-p", "grok", "-l", "en", "-m", "grok-voice-transcribe-2.0", "-f", "json", "-o", "/tmp", "-j", "4", "-q"])
         #expect(command.provider == .grok)
         #expect(command.outputOptions.resolvedFormats == [.json])
         #expect(command.jobs == 4)

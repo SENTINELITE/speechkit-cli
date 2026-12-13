@@ -7,7 +7,7 @@ struct FormatterTests {
     private var document: TranscriptDocument {
         TranscriptDocument(
             provider: "grok",
-            model: "grok-stt",
+            model: "grok-voice-transcribe-2.0",
             sourceFile: "/tmp/talk.wav",
             text: "Hello there. How are you?",
             language: "en",
@@ -30,7 +30,7 @@ struct FormatterTests {
         {
           "duration" : 3.25,
           "language" : "en",
-          "model" : "grok-stt",
+          "model" : "grok-voice-transcribe-2.0",
           "provider" : "grok",
           "segments" : [
             {

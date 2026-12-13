@@ -50,7 +50,7 @@ public struct AquaRunner: ProviderRunner {
     }
 
     private func resolvedModelID() throws -> AquaModelID {
-        try RunnerSupport.resolveModel(context.model, default: .avalonV15, provider: Self.provider)
+        try RunnerSupport.resolveModel(context.model, default: .avalon2, provider: Self.provider)
     }
 
     @MainActor

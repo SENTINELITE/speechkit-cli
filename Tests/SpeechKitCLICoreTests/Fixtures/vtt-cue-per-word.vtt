@@ -2,7 +2,7 @@ WEBVTT
 
 NOTE
 provider: grok
-model: grok-stt
+model: grok-voice-transcribe-2.0
 language: en
 
 00:00:01.520 --> 00:00:01.900

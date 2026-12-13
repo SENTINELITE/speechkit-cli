@@ -56,7 +56,7 @@ public struct CohereRunner: ProviderRunner {
     }
 
     private func resolvedModelID() throws -> CohereModelID {
-        try RunnerSupport.resolveModel(context.model, default: .transcribe032026, provider: Self.provider)
+        try RunnerSupport.resolveModel(context.model, default: .transcribe2Nano, provider: Self.provider)
     }
 
     @MainActor
