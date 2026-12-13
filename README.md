@@ -286,8 +286,8 @@ from a session started this way pipes as cleanly as any other.
 | `--timeout` | seconds | 600 (900 for ElevenLabs and Fish Audio) | Request timeout. Dropped by Aqua, Cohere, Apple, and VOZ. |
 | `--prompt` | string | — | OpenAI only. Dropped elsewhere. |
 | `--keyword` | string | — | Repeatable vocabulary hint. ElevenLabs keyterms, OpenAI keywords, Meta keywords, Gemini custom vocabulary, Apple contextual strings. Dropped by Aqua, Cohere, Grok, and Fish Audio. |
-| `--words` | flag | off | Request word-level timestamps. Usage error on Aqua, Cohere, and Meta. On OpenAI it selects `whisper-1`, which OpenAI retires on February 26, 2027 but is still the only model that returns them. |
-| `--diarize` | flag | off | Speaker labels. Usage error on Aqua, Cohere, Apple, and VOZ. On OpenAI it selects `gpt-4o-transcribe-diarize`, which OpenAI retires on February 26, 2027; the run prints a note. |
+| `--words` | flag | off | Request word-level timestamps. Usage error on Aqua, Cohere, and Meta. On OpenAI it selects `whisper-1`, which OpenAI shuts down on February 26, 2027 but is still the only model that returns them; the run prints a note. See [OpenAI model shutdowns](#openai-model-shutdowns). |
+| `--diarize` | flag | off | Speaker labels. Usage error on Aqua, Cohere, Apple, and VOZ. On OpenAI it selects `gpt-4o-transcribe-diarize`, which OpenAI shuts down on February 26, 2027; the run prints a note. See [OpenAI model shutdowns](#openai-model-shutdowns). |
 | `--speakers` | integer | model maximum | ElevenLabs only: maximum number of speakers, 1-32. Requires `--diarize`. |
 | `--numbers` | `digits`, `words` | model choice | ElevenLabs `scribe_v3` only: how numbers are written. |
 | `--secondary-language` | language code | — | ElevenLabs `scribe_v3` only: another language expected in the audio. Repeatable. |
@@ -318,7 +318,8 @@ with code 1 before a byte leaves the machine.
 `--format srt` and `--format vtt` need timings, so with Grok, Gemini, OpenAI, or
 ElevenLabs the upload asks for word timestamps whether or not `--words` was
 passed. On OpenAI that means the run uses `whisper-1` unless `--model` says
-otherwise, because OpenAI returns word timestamps from no other model.
+otherwise, because OpenAI returns word timestamps from no other model. OpenAI
+shuts `whisper-1` down on February 26, 2027, and the run prints a note saying so.
 
 ### Custom endpoints
 
@@ -477,8 +478,8 @@ only.
 | `-p`, `--provider` | a provider name, or `all` | — | Repeatable. Required. |
 | `-o`, `--output` | directory | — | Required. Created if missing. |
 | `-l`, `--language` | language code | provider default | Repeatable. Passed to every provider. |
-| `--words` | flag | off | Request word-level timestamps from every provider. |
-| `--diarize` | flag | off | Request speaker labels from every provider. |
+| `--words` | flag | off | Request word-level timestamps from every provider. OpenAI uses `whisper-1`, which shuts down on February 26, 2027. |
+| `--diarize` | flag | off | Request speaker labels from every provider. OpenAI uses `gpt-4o-transcribe-diarize`, which shuts down on February 26, 2027. |
 | `-f`, `--format` | `txt`, `json`, `srt`, `vtt` | `txt` | Repeatable. Written per file and provider. |
 | `--json-transcripts` | flag | off | Also write the JSON document for every file. |
 | `--reference-dir` | directory | — | Holds `<stem>.txt` reference transcripts for the word error rate. |
@@ -626,6 +627,26 @@ transcriber actually supports; ElevenLabs takes any ISO 639-1 or 639-3 code
 but sends only the first, and VOZ says the flag is ignored.
 Region subtags such as `-US` are dropped before
 matching against a fixed list, so `pt-BR` and `pt` resolve the same way.
+
+### OpenAI model shutdowns
+
+OpenAI shuts down `whisper-1`, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`,
+and `gpt-4o-transcribe-diarize` on February 26, 2027
+([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)).
+The default `gpt-transcribe` is not affected. Without `--model`, the CLI still
+falls back to `whisper-1` for word timings (`--words`, `--format srt`,
+`--format vtt`) and to `gpt-4o-transcribe-diarize` for `--diarize`, because no
+current OpenAI model returns that data. A `transcribe` run that uses either
+model, by fallback or by `--model`, prints a note such as:
+
+```text
+OpenAI shuts down whisper-1 on February 26, 2027. Until a current model returns the same data, this run uses it.
+```
+
+The note goes to stderr, unless `--quiet` is passed, and into the `warnings`
+array of JSON output. After the shutdown these fallbacks will fail
+at OpenAI. For word timings or speaker labels, use another provider, such as
+ElevenLabs, Grok, or Gemini.
 
 ### Flags dropped per provider
 
