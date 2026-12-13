@@ -1,9 +1,9 @@
 class Speechkit < Formula
   desc "Transcribe audio files and export text, JSON, and subtitles"
   homepage "https://github.com/SENTINELITE/speechkit-cli"
-  url "https://github.com/SENTINELITE/speechkit-cli/releases/download/1.0.2/speechkit-1.0.2-macos-arm64.tar.gz"
-  version "1.0.2"
-  sha256 "8ad5853f936cfef30076675ad891898457693179258cb6f03020947d46b309d2"
+  url "https://github.com/SENTINELITE/speechkit-cli/releases/download/1.1.0/speechkit-1.1.0-macos-arm64.tar.gz"
+  version "1.1.0"
+  sha256 "2badf1d82767b19f05502fcc89797724ab7e76cd38b4ef7bbb984b33f25f7c9e"
   license "Apache-2.0"
 
   depends_on arch: :arm64
@@ -15,6 +15,6 @@ class Speechkit < Formula
   end
 
   test do
-    assert_equal "1.0.2", shell_output("#{bin}/speechkit --version").strip
+    assert_equal "1.1.0", shell_output("#{bin}/speechkit --version").strip
   end
 end
